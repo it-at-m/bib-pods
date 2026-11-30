@@ -784,8 +784,8 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
     // The assistant's title card, first in the deck and on its own behind „Titel
     // hinzufügen“: titles offered while typing, and Enter or „Suchen“ for the full
     // lookup (which also resolves a link or ISBN). A title picked opens the book prompt
-    // on top; what it saves shows up here as the Merkliste grows. Returns the card's
-    // cleanup.
+    // on top; what it saves shows in the profile's Merkliste behind the dialog. Returns
+    // the card's cleanup.
     function renderTitleCard(body) {
         const row = document.createElement("div")
         row.className = "bp-title-card-row"
@@ -816,12 +816,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
         kinds.className = "bp-title-kinds"
         kinds.innerHTML = `Oder einfügen: Zitierlink aus dem <a href="https://ssl.muenchen.de/aDISWeb/app/opac" target="_blank" rel="noopener">Katalog (OPAC)</a>, `
             + `Link aus der <a href="https://muenchen.onleihe.de/" target="_blank" rel="noopener">Onleihe</a> oder ISBN.`
-        const savedLabel = document.createElement("p")
-        savedLabel.className = "cori-assistant-label"
-        savedLabel.textContent = "Auf deiner Merkliste"
-        const saved = document.createElement("ul")
-        saved.className = "cori-profile-chips"
-        body.append(row, msg, hits, kinds, savedLabel, saved)
+        body.append(row, msg, hits, kinds)
 
         const ui = {
             say: (text, isError = true) => {
@@ -882,42 +877,9 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
             timer = setTimeout(suggest, TITLE_SUGGEST_DELAY_MS)
         })
 
-        let renders = 0
-        async function renderSaved() {
-            const render = ++renders
-            let terms = []
-            try {
-                terms = (await loadStore()).getObjects(getProfileSubject(), BP + "savedBook", null)
-            } catch (err) {
-                console.error("[bib-pods] reading the Merkliste failed:", err)
-            }
-            if (render !== renders) return
-            savedLabel.hidden = saved.hidden = terms.length === 0
-            saved.replaceChildren(...terms.map(term => {
-                const li = document.createElement("li")
-                const name = document.createElement("span")
-                name.textContent = term.value
-                const remove = document.createElement("button")
-                remove.type = "button"
-                remove.className = "cori-profile-chip-remove"
-                remove.textContent = "×"
-                remove.title = "Entfernen"
-                const describe = () => remove.setAttribute("aria-label", `„${name.textContent}" entfernen`)
-                describe()
-                fetchDocCached(term.value).then(doc => {
-                    if (doc?.title?.[0]) { name.textContent = doc.title[0].split(" | ")[0]; describe() }
-                })
-                remove.addEventListener("click", () => unsaveTitle(term))
-                li.append(name, remove)
-                return li
-            }))
-        }
-        renderSaved()
-        window.addEventListener(PROFILE_SAVED, renderSaved)
         return () => {
             clearTimeout(timer)
             typed++
-            window.removeEventListener(PROFILE_SAVED, renderSaved)
         }
     }
 
