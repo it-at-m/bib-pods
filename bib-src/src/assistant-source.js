@@ -286,10 +286,12 @@ export function createAssistantSource({ solrEndpoint }) {
     }
 
     // What the answers on a card do. Only the filter cards have something to show: how
-    // much of what the lanes draw on the profile's filters leave over.
+    // much of what the lanes draw on the profile's filters leave over. A card on which
+    // nothing is chosen shows nothing: the number would be the doing of the other cards.
     function preview(field, store) {
         const isFilter = getVocab().getQuads(field, RDF_TYPE, BP + "RecommendationFilter", null).length > 0
-        return isFilter ? filterNote(store, getProfileSubject()) : null
+        const chosen = store.getObjects(getProfileSubject(), field, null).length > 0
+        return isFilter && chosen ? filterNote(store, getProfileSubject()) : null
     }
 
     return { search, facts, suggest, preview, hint }
