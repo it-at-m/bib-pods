@@ -161,7 +161,7 @@ export async function openAssistant({ host, onChange, only = null }) {
             <p class="cori-assistant-progress"><span class="cori-assistant-dots" aria-hidden="true"></span><span class="cori-assistant-count"></span></p>
             <p class="cori-assistant-nav">
                 <button type="button" class="cori-assistant-back">Zurück</button>
-                <button type="button" class="cori-assistant-done">Fertig</button>
+                <button type="button" class="cori-assistant-done button">Fertig</button>
                 <button type="button" class="cori-assistant-next button">Weiter</button>
             </p>
         </div>`
@@ -612,8 +612,6 @@ export async function openAssistant({ host, onChange, only = null }) {
         countEl.textContent = `${i + 1} von ${deck.length}`
         backBtn.hidden = i === 0
         nextBtn.hidden = last
-        // one filled button per card: the way on, or out on the last one
-        doneBtn.classList.toggle("button", last)
         // On a touch screen a focused search field brings up the keyboard, which then
         // covers most of the card: there the card's button takes the focus, and the
         // field is a tap away.
