@@ -158,6 +158,21 @@ function usedPrefixes(store) {
 
 // Identity of a profile quad as a string, so quads from separate parses of the same
 // document compare equal. Literals carry datatype and language, keeping "1" and 1 apart.
+// Closes a modal <dialog> on a click on its backdrop: one that starts and ends outside
+// the dialog's box. A drag that selects text and is let go outside, or a click on the
+// box's own padding, also reports the dialog as its target and must not close it.
+// `close` replaces the plain dialog.close() where closing takes more.
+export function closeOnBackdrop(dialog, close = () => dialog.close()) {
+    const outside = (e) => {
+        const box = dialog.getBoundingClientRect()
+        return e.target === dialog
+            && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
+    }
+    let pressedOutside = false
+    dialog.addEventListener("mousedown", (e) => { pressedOutside = outside(e) })
+    dialog.addEventListener("click", (e) => { if (pressedOutside && outside(e)) close() })
+}
+
 export function quadKey(quad) {
     return `${termKey(quad.subject)} ${termKey(quad.predicate)} ${termKey(quad.object)}`
 }

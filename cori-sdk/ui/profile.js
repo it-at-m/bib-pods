@@ -1,5 +1,5 @@
 import { loadStore, loadAsTurtle, addTriple, removeProfileFact, changeProfileFacts, clearStorage, isStorageReady, getStorageEntryName } from "../storage/index.js"
-import { getProfileSubject, getVocab, getLabel, getPluralLabel, getOne, contractTerm, expandTerm, sectionPlan, storageErrorMessage, RDFS_LABEL, RDF_TYPE, CORI } from "../utils.js"
+import { getProfileSubject, getVocab, getLabel, getPluralLabel, getOne, contractTerm, expandTerm, sectionPlan, storageErrorMessage, RDFS_LABEL, RDF_TYPE, CORI, closeOnBackdrop } from "../utils.js"
 import { validateProfile } from "../shacl.js"
 import { openAssistant, askableFields } from "./assistant.js"
 import { datasetToTurtle } from "@foerderfunke/sem-ops-utils/core"
@@ -91,7 +91,7 @@ function buildTurtleDialog({ onAdd, onValidate }) {
     d.querySelector(".cori-turtle-view-add").addEventListener("click", (e) => { e.preventDefault(); onAdd() })
     d.querySelector(".cori-turtle-view-validate").addEventListener("click", (e) => { e.preventDefault(); onValidate() })
     d.querySelector(".cori-turtle-view-close").addEventListener("click", () => d.close())
-    d.addEventListener("click", (e) => { if (e.target === d) d.close() })
+    closeOnBackdrop(d)
     return d
 }
 

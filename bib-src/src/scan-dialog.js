@@ -1,6 +1,6 @@
 import { getChoice, isStorageReady, mergeProfileQuads } from "cori-sdk/storage/index.js"
 import { getWebId } from "cori-sdk/storage/solid.js"
-import { factory, getProfileSubject, RDFS_LABEL, storageErrorMessage } from "cori-sdk/utils.js"
+import { factory, getProfileSubject, RDFS_LABEL, storageErrorMessage, closeOnBackdrop } from "cori-sdk/utils.js"
 import { scanPod } from "./scan.js"
 import { collectScanCandidates, collectBranchLookups, scanReasonSteps } from "./scan-findings.js"
 import { scanLabel } from "./scan-rules.js"
@@ -262,7 +262,7 @@ export function mountScanDialog(root, { onSaved }) {
     retry.addEventListener("click", scan)
     cancel.addEventListener("click", close)
     dialog.addEventListener("cancel", e => { e.preventDefault(); close() })
-    dialog.addEventListener("click", e => { if (e.target === dialog) close() })
+    closeOnBackdrop(dialog, close)
     accept.addEventListener("click", async () => {
         const selection = selected()
         if (saving || !selection.length) return

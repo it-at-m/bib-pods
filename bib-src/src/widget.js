@@ -1,6 +1,6 @@
 import { getChoice, setChoice, clearChoice, isActivated, isStorageReady, canPublish, getAccessControlMode, warmupStorage, loadStore, replaceSubjectObjects, removeProfileFact, PROFILE_SAVED } from "cori-sdk/storage/index.js"
 import { initSession, login, logout, isLoggedIn, currentPageUrl } from "cori-sdk/storage/solid.js"
-import { getProfileSubject, getVocab, getLabel, contractTerm, storageErrorMessage, factory, RDF_TYPE } from "cori-sdk/utils.js"
+import { getProfileSubject, getVocab, getLabel, contractTerm, storageErrorMessage, factory, RDF_TYPE, closeOnBackdrop } from "cori-sdk/utils.js"
 import "cori-sdk/ui/profile.js" // registers the <cori-profile> primitive
 import { decorateCards, undecorateCards } from "./decorate-cards.js"
 import { runRecommendations, getStrategies, readStrategyChoices, resolveStrategyEnabled, explainStrategy, explainDocMatches, countStrategyMatches, countMatches, buildQuery, buildShelfQuery, hasPreferenceFilters, escapeHtml, ENABLED_STRATEGY, DISABLED_STRATEGY, SETTINGS_SUBJECT } from "./recommendations.js"
@@ -461,7 +461,7 @@ function mountCompact({ root, solrEndpoint, openBookPrompt, mainHref }) {
 
     openBtn.addEventListener("click", () => { applyState(); dialog.showModal() })
     closeBtn.addEventListener("click", () => dialog.close())
-    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close() })
+    closeOnBackdrop(dialog)
     logoutBtn.addEventListener("click", async () => { await endSession(); applyState() })
 
     applyState()
@@ -1375,7 +1375,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
         })
     }
     root.querySelector("#bp-access-cancel").addEventListener("click", () => accessDialog.close())
-    accessDialog.addEventListener("click", (e) => { if (e.target === accessDialog) accessDialog.close() })
+    closeOnBackdrop(accessDialog)
     accessConfirm.addEventListener("click", async () => {
         const scope = accessDialog.querySelector('input[name="bp-access-scope"]:checked').value
         const input = SCOPE_INPUTS[scope]
@@ -1404,7 +1404,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
     profileEl.addEventListener("cori-profile:change", () => applyState())
 
     laneStatus.addEventListener("click", openLaneStatus)
-    laneStatusDialog.addEventListener("click", (e) => { if (e.target === laneStatusDialog) laneStatusDialog.close() })
+    closeOnBackdrop(laneStatusDialog)
     root.querySelector("#bp-lane-status-close").addEventListener("click", () => laneStatusDialog.close())
     // A modal dialog sits in the top layer, above the page's tip, so the dialog gets a
     // tip of its own. show(), not schedule(): like the „Titel hinzufügen“ launcher,

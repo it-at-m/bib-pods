@@ -1,5 +1,5 @@
 import { loadStore, addInquiryFacts, removeProfileFact, isStorageReady, getChoice } from "../storage/index.js"
-import { getProfileSubject, getVocab, getLabel, getPluralLabel, getText, getOne, contractTerm, sectionPlan, storageErrorMessage, RDFS_LABEL, CORI } from "../utils.js"
+import { getProfileSubject, getVocab, getLabel, getPluralLabel, getText, getOne, contractTerm, sectionPlan, storageErrorMessage, RDFS_LABEL, CORI, closeOnBackdrop } from "../utils.js"
 import { getProfileShapesStore } from "../shacl.js"
 
 const SH = "http://www.w3.org/ns/shacl#"
@@ -620,7 +620,7 @@ export async function openAssistant({ host, onChange, only = null }) {
     backBtn.addEventListener("click", () => show(index - 1))
     nextBtn.addEventListener("click", () => show(index + 1))
     doneBtn.onclick = finish
-    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close() })
+    closeOnBackdrop(dialog)
     dialog.addEventListener("close", () => {
         leaveCard?.()
         dialog.remove()

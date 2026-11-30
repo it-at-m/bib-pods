@@ -1,6 +1,6 @@
 import { BP, getFollowUpsFor } from "./vocab.js"
 import { addInquiryFacts, changeProfileFacts, loadStore } from "cori-sdk/storage/index.js"
-import { getVocab, getProfileSubject, storageErrorMessage } from "cori-sdk/utils.js"
+import { getVocab, getProfileSubject, storageErrorMessage, closeOnBackdrop } from "cori-sdk/utils.js"
 import { collectOptions, valueFacts, profileValuesFor, dismissalChanges } from "./book-options.js"
 import bookPromptHtml from "./ui/book-prompt.html?raw"
 
@@ -54,7 +54,7 @@ function installPrompt(root, { action, heading, titleText, fallbackText, note, s
     let current = null      // { sopacId, options: [{ spec, option, checkbox }] }
 
     dialog.querySelector(".bp-book-cancel").addEventListener("click", () => dialog.close())
-    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close() })
+    closeOnBackdrop(dialog)
     dialog.querySelector(".bp-book-save").addEventListener("click", async () => {
         if (!current) return
         const chosen = {
