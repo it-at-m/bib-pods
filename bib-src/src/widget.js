@@ -602,7 +602,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
             id: TITLE_CARD,
             // a question among the deck's questions; on its own, what its launcher says
             title: (store, { alone }) => alone ? "Titel hinzufügen" : "Welche Bücher hast du zuletzt gern gelesen?",
-            hint: (store, { alone }) => [catalogueSource.hint(BP + "savedBook", store), alone ? null : "Ein Titel genügt für den Anfang."].filter(Boolean).join(" "),
+            hint: store => catalogueSource.hint(BP + "savedBook", store),
             render: renderTitleCard,
         }],
         finish: {
