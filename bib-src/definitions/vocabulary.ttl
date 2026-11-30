@@ -348,7 +348,7 @@ bp:BookSelection a cori:UserAction ;
 
 bp:BookDismissal a cori:UserAction ;
     rdfs:label "dismiss a suggestion"@en, "Nicht mehr vorschlagen"@de ;
-    rdfs:comment "✕ an einer Karte im Schaufenster öffnet den Dialog „Was gefällt dir an diesem Buch nicht?“. Angehakte Werte kommen auf die Ausschlussliste; steht einer davon schon in deinem Profil, wird er dort zugleich entfernt."@de ;
+    rdfs:comment "✕ an einer Karte im Schaufenster öffnet den Dialog „Nicht mehr vorschlagen“. Angehakte Werte kommen auf die Ausschlussliste; steht einer davon schon in deinem Profil, wird er dort zugleich entfernt."@de ;
     bp:addsTitleTo bp:excludedBook ;
     bp:followUpQuestion bp:blockedAuthor, bp:blockedGenre, bp:blockedTopic, bp:blockedPlace .
 

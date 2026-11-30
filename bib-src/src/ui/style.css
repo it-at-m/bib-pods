@@ -813,6 +813,8 @@ cori-profile .cori-profile-clear-section:hover { color: #222; }
 }
 .bp-book-fallback { color: #666; font-style: italic; }
 .bp-book-sections > div { margin-bottom: 1rem; }
+/* a rule sets the optional values off from the title's own box */
+.bp-book-lead { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid #e4e0d7; color: #666; }
 .bp-book-section-heading { font-weight: bold; margin: 0.5rem 0 0.25rem; }
 .bp-book-option { display: block; cursor: pointer; padding: 0.15rem 0; }
 .bp-book-note { color: #888; font-size: 0.9em; }
