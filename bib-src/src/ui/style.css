@@ -85,8 +85,9 @@
    keeps a little size cue for our smaller card without the bigger gap we had before. */
 .bp-cf-author { margin-top: 0.25rem; font-size: 14px; color: #555; }
 
+/* White with a thin line: the box has to stand out from the lane's beige. */
 .bp-cf-image { position: relative; box-sizing: border-box; width: 100%; display: flex;
-    padding: 14px; min-height: 190px; background: #f1f1f1; border-radius: 16px; }
+    padding: 14px; min-height: 190px; background: #fff; border: 1px solid #e4e0d7; border-radius: 16px; }
 /* max-height/max-width (not a fixed height) so a cover shrinks to fit a narrow slide
    instead of overflowing it — width:auto;height:auto lets the browser preserve aspect
    ratio when either cap binds. border-radius:0 + width !important defend against TYPO3's
