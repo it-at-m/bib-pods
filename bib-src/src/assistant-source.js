@@ -1,23 +1,22 @@
 // What the catalogue contributes to the cards of the profile assistant
 // (cori-sdk/ui/assistant.js): a search over the values the index itself holds, what is
-// frequent in the stock as suggestions to tap, values that occur together with a
-// chosen one, how much the filters leave over, and which lanes a field feeds.
+// frequent in the stock as suggestions to tap, how much the filters leave over, and a
+// warning where the lanes a field feeds are switched off.
 // A value picked here is stored the way the book dialog stores it (valueFacts): the
 // catalogue's own entry, with its authority IRI where the index has one. Nothing typed
 // goes into the profile unmatched.
 // Every request is a /select on the index, the one path its read proxy lets through.
-import { getVocab, getProfileSubject, getLabel, getOne, RDF_TYPE, CORI } from "cori-sdk/utils.js"
+import { getVocab, getProfileSubject, getOne, RDF_TYPE, CORI } from "cori-sdk/utils.js"
 import { BP, NO_IRI } from "./vocab.js"
 import {
     getLinkedIndices, escapeSolr, getStrategies, readStrategyChoices, resolveStrategyEnabled,
-    buildValueQuery, buildShelfQuery, hasPreferenceFilters, countMatches,
+    buildShelfQuery, hasPreferenceFilters, countMatches,
 } from "./recommendations.js"
 import { cleanAuthorName, valueFacts } from "./book-options.js"
 
 const SKOS = "http://www.w3.org/2004/02/skos/core#"
 const AUTHOR = BP + "favoriteAuthor"
 const TOPIC = BP + "interestedIn"
-const GENRE = BP + "favoriteGenre"
 const PLACE = BP + "interestedInPlace"
 
 // The authors card has a second snapshot for a profile narrowed to children's age
@@ -44,29 +43,22 @@ const TOPIC_SKIP = new Set([
 ])
 
 // Per field whose suggestions come from the live index: which records they are counted
-// over, and the line that says so on the card. A field with bp:suggestedValues offers
-// that snapshot instead (authors: their ranking is too slow to ask for live).
+// over. A field with bp:suggestedValues offers that snapshot instead (authors: their
+// ranking is too slow to ask for live).
 const SUGGESTIONS = {
     [TOPIC]: {
-        caption: "Häufige Themen in neueren Büchern des Bestands, ohne Lern- und Nachschlagewerke",
         q: `${BOOKS} AND ${RECENT} -genre:(Aufgabensammlung OR Lehrbuch OR Lehrmittel OR Schulbuch OR Übungssammlung`
             + ` OR Wörterbuch OR Kommentar OR Formularsammlung OR Kindersachbuch OR Jugendsachbuch OR Auktionskatalog`
             + ` OR Verzeichnis OR Quelle)`,
         skip: TOPIC_SKIP,
     },
     [PLACE]: {
-        caption: "Häufige Orte und Regionen in neueren Büchern des Bestands",
         q: `${BOOKS} AND ${RECENT}`,
     },
 }
 const SUGGESTION_COUNT = 36
-
-// Neighbours are looked for among topics and places, for a value of any field that
-// shares their lane.
-const RELATED_IN = [TOPIC, PLACE]
-const RELATED_FOR = [TOPIC, PLACE, GENRE]
-const RELATED_COUNT = 6
-const RELATED_MIN_RECORDS = 5
+// What stands above a card's suggestions, whichever list they come from.
+const SUGGESTION_CAPTION = "Vorschläge"
 
 const number = n => n.toLocaleString("de-DE")
 
@@ -230,7 +222,7 @@ export function createAssistantSource({ solrEndpoint }) {
             order: Number(getOne(v, c.value, CORI + "order") ?? Number.MAX_SAFE_INTEGER),
         })).filter(c => c.raw).sort((a, b) => a.order - b.order)
         return {
-            caption: getOne(v, scheme, SKOS + "definition") ?? "",
+            caption: SUGGESTION_CAPTION,
             items: concepts.map(c => toItem(field, c.raw, null)),
         }
     }
@@ -252,7 +244,7 @@ export function createAssistantSource({ solrEndpoint }) {
                 "facet.limit": SUGGESTION_COUNT + (spec.skip?.size ?? 0),
                 "facet.mincount": 1,
             }).then(json => ({
-                caption: spec.caption,
+                caption: SUGGESTION_CAPTION,
                 items: facetValues(json, labelField)
                     .filter(({ value }) => !spec.skip?.has(value))
                     .slice(0, SUGGESTION_COUNT)
@@ -263,30 +255,6 @@ export function createAssistantSource({ solrEndpoint }) {
             }))
         }
         return suggestionCache.get(field)
-    }
-
-    // Topics and places the catalogue records together with a chosen value, across the
-    // field borders: books on Wandern are often about the Bayerische Alpen.
-    // anchor = { object, label }: the chosen value's RDF term and display text.
-    async function related(field, anchor, store) {
-        if (!RELATED_FOR.includes(field)) return null
-        const q = buildValueQuery(field, anchor.object, store)
-        if (!q) return null
-        const targets = RELATED_IN.map(f => ({ field: f, labelField: labelFields(f)[0] })).filter(t => t.labelField)
-        const json = await select({
-            q,
-            rows: 0,
-            facet: "true",
-            "facet.field": targets.map(t => facetField(t.labelField)),
-            "facet.limit": 20,
-            "facet.mincount": RELATED_MIN_RECORDS,
-        })
-        const items = targets.flatMap(t => facetValues(json, t.labelField)
-            .filter(({ value }) => value !== anchor.label && !TOPIC_SKIP.has(value))
-            .map(({ value, count }) => ({ ...toItem(t.field, value, count), kind: getLabel(t.field) })))
-            .sort((a, b) => b.count - a.count)
-            .slice(0, RELATED_COUNT)
-        return items.length ? { caption: `Kommt im Katalog oft zusammen mit „${anchor.label}“ vor`, items } : null
     }
 
     async function filterNote(store, subject) {
@@ -305,18 +273,16 @@ export function createAssistantSource({ solrEndpoint }) {
         return note
     }
 
-    // Which lanes a field's entries feed, or that the lane for them is switched off.
+    // A word of warning where every lane a field's entries feed is switched off; nothing
+    // while they feed one.
     function hint(field, store) {
         const usedBy = getStrategies().filter(s => s.properties.includes(field))
         if (usedBy.length === 0) return null
         const choices = readStrategyChoices(store)
-        const on = usedBy.filter(s => resolveStrategyEnabled(s, choices))
-        const names = list => new Intl.ListFormat("de", { type: "conjunction" }).format(list.map(s => `„${s.label}“`))
-        if (on.length === 0) {
-            return (usedBy.length === 1 ? `Die Reihe ${names(usedBy)} ist ausgeschaltet.` : `Die Reihen ${names(usedBy)} sind ausgeschaltet.`)
-                + " Im Schaufenster schaltest du sie unter „Reihen auswählen“ ein."
-        }
-        return on.length === 1 ? `Daraus entsteht die Reihe ${names(on)}.` : `Daraus entstehen die Reihen ${names(on)}.`
+        if (usedBy.some(s => resolveStrategyEnabled(s, choices))) return null
+        const names = new Intl.ListFormat("de", { type: "conjunction" }).format(usedBy.map(s => `„${s.label}“`))
+        return (usedBy.length === 1 ? `Die Reihe ${names} ist ausgeschaltet.` : `Die Reihen ${names} sind ausgeschaltet.`)
+            + " Im Schaufenster schaltest du sie unter „Reihen auswählen“ ein."
     }
 
     // What the answers on a card do. Only the filter cards have something to show: how
@@ -326,5 +292,5 @@ export function createAssistantSource({ solrEndpoint }) {
         return isFilter ? filterNote(store, getProfileSubject()) : null
     }
 
-    return { search, facts, suggest, related, preview, hint }
+    return { search, facts, suggest, preview, hint }
 }

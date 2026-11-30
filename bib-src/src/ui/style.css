@@ -524,15 +524,6 @@ dialog.cori-assistant [hidden] { display: none !important; }
 .cori-assistant-chip[aria-pressed="true"],
 .cori-assistant-chip[aria-pressed="true"]:hover { background: #222; border-color: #222; color: #fff; }
 .cori-assistant-chip:disabled { opacity: 0.4; cursor: default; }
-/* which field a neighbour belongs to */
-.cori-assistant-kind {
-    padding: 0 4px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    font-size: 0.8em;
-    color: #888;
-}
-.cori-assistant-chip[aria-pressed="true"] .cori-assistant-kind { border-color: #777; color: #ccc; }
 .cori-assistant-chip[aria-pressed="true"] .cori-assistant-note { color: #ccc; }
 /* text actions: the fold at the end of a chip list, and the footer's quiet steps */
 .cori-assistant-more,

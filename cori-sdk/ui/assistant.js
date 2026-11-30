@@ -24,7 +24,9 @@ const SKOS = "http://www.w3.org/2004/02/skos/core#"
 //   suggest(field, store)          --> { caption, items } to tap, caption saying where they come from
 //   related(field, anchor, store)  --> { caption, items } that go with a chosen value
 //                                      (anchor = { object, label }); items may belong
-//                                      to other fields
+//                                      to other fields, each field gets a row of its
+//                                      own, headed by its name and then the caption
+//                                      ("Themen" + " passend zu „Wandern“")
 //   facts(item)                    --> the facts that store an item
 //   preview(field, store)          --> an element showing what the card's answers do
 //   hint(field, store)             --> a line under the question (what the field is for)
@@ -36,10 +38,10 @@ const SKOS = "http://www.w3.org/2004/02/skos/core#"
 //   finish                         --> { text, label, action }: closing words and a way on,
 //                                      shown with what the profile gained, after a walk
 //                                      through several cards
-// All but hint may be asynchronous. An item is { label, field?, note?, hint?, kind? }
-// plus whatever the app needs to store it: note is shown beside the label, hint at the
-// end of a search result, kind as a badge on a related chip. Without `facts` an item
-// is stored as its label; without `search` a typed text is stored as it is.
+// All but hint may be asynchronous. An item is { label, field?, note?, hint? } plus
+// whatever the app needs to store it: note is shown beside the label, hint at the end
+// of a search result. Without `facts` an item is stored as its label; without `search`
+// a typed text is stored as it is.
 
 // Chips in view before the fold: of a closed set, and of a list of suggestions.
 const CLOSED_IN_VIEW = 12
@@ -222,11 +224,10 @@ export async function openAssistant({ host, onChange, only = null }) {
 
     // A chip that is on or off. `key` finds it again after its list was rebuilt, so
     // keyboard focus stays where it was. `note` follows the text, as in a search hit.
-    function chip(text, { pressed = null, kind = null, note = null, key, onClick }) {
+    function chip(text, { pressed = null, note = null, key, onClick }) {
         const btn = el("button", "cori-assistant-chip")
         btn.type = "button"
         btn.dataset.key = key
-        if (kind) btn.append(el("span", "cori-assistant-kind", kind), " ")
         btn.append(text)
         if (note) btn.append(" ", el("span", "cori-assistant-note", note))
         if (pressed !== null) btn.setAttribute("aria-pressed", String(pressed))
@@ -316,9 +317,8 @@ export async function openAssistant({ host, onChange, only = null }) {
         const chosen = el("ul", "cori-profile-chips cori-assistant-chosen")
         const suggestCaption = el("p", "cori-assistant-caption")
         const suggestList = el("ul", "cori-assistant-chips")
-        const relatedCaption = el("p", "cori-assistant-caption")
-        const relatedList = el("ul", "cori-assistant-chips")
-        wrap.append(input, results, status, chosenLabel, chosen, suggestCaption, suggestList, relatedCaption, relatedList)
+        const relatedRows = el("div", "cori-assistant-related")
+        wrap.append(input, results, status, chosenLabel, chosen, suggestCaption, suggestList, relatedRows)
 
         const say = text => { status.hidden = !text; status.textContent = text ?? "" }
         let hits = []
@@ -448,20 +448,34 @@ export async function openAssistant({ host, onChange, only = null }) {
                 ...foldToggle(open.length - visible.length, "mehr", () => { moreOpen = true; renderSuggestions() }),
             ])
         }
+        // A row per field the neighbours belong to, this card's own first. Rows are
+        // kept and refilled, so keyboard focus survives a tap.
+        const relatedRow = new Map()    // field --> { caption, list }
+        let relatedShown = ""           // the fields whose rows stand in the card
         const renderRelated = () => {
             // this field's own neighbours move up once chosen; those of other fields
             // stay, switched on
             const items = (related?.items ?? []).filter(item => item.field !== field || !termFor(item))
-            relatedCaption.hidden = relatedList.hidden = items.length === 0
-            relatedCaption.textContent = related?.caption ?? ""
-            fill(relatedList, items.map(item => chip(item.label, {
-                // the badge names the field where it isn't this card's own
-                kind: item.field !== field ? item.kind : null,
-                note: item.note,
-                pressed: Boolean(termFor(item)),
-                key: `${item.field} ${item.label}`,
-                onClick: () => toggleItem(item),
-            })))
+            const fields = [...new Set(items.map(item => item.field))].sort((a, b) => (b === field) - (a === field))
+            for (const f of fields) {
+                if (relatedRow.has(f)) continue
+                const row = { caption: el("p", "cori-assistant-caption"), list: el("ul", "cori-assistant-chips") }
+                relatedRow.set(f, row)
+            }
+            if (fields.join(" ") !== relatedShown) {
+                relatedShown = fields.join(" ")
+                relatedRows.replaceChildren(...fields.flatMap(f => [relatedRow.get(f).caption, relatedRow.get(f).list]))
+            }
+            for (const f of fields) {
+                const { caption, list } = relatedRow.get(f)
+                caption.textContent = `${nameOf(f)} ${related.caption}`
+                fill(list, items.filter(item => item.field === f).map(item => chip(item.label, {
+                    note: item.note,
+                    pressed: Boolean(termFor(item)),
+                    key: `${item.field} ${item.label}`,
+                    onClick: () => toggleItem(item),
+                })))
+            }
         }
         // Neighbours follow the value added last (on a fresh card: any chosen one); a
         // value removed takes its neighbours along.

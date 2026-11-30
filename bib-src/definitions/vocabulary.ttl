@@ -40,7 +40,6 @@ bp:favoriteAuthor a rdf:Property ;
     cori:order 10 ;
     bp:explanationPhrase "dir {value} gefällt"@de ;
     cori:assistantPrompt "Wen liest du gern?"@de ;
-    cori:assistantHint "Drei Namen reichen für den Anfang."@de ;
     cori:assistantExample "Name suchen, z. B. Cornelia Funke"@de ;
     bp:suggestedValues bp:AuthorSuggestions ;
     bp:linkedToIndex [

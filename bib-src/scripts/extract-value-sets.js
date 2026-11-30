@@ -138,19 +138,17 @@ function fileHeader(comment) {
     ].join("\n") + "\n"
 }
 
-// One skos:ConceptScheme. `definition` is user-facing: the dialog assistant shows it
-// with the chips, so say in one or two plain German sentences where the values come
-// from. `values` arrive in the order they are offered (emitted as cori:order); none at
-// all is a scheme without concepts. What a concept stands for in the index, whenever
-// its display label isn't the index token: `indexValues`, the raw catalogue tokens
-// (bp:indexValue), or `indexQuery`, a query of its own (bp:indexQuery). `tally` names
-// what the count in the trailing comment counts.
-function scheme({ schemeName, schemeLabel, conceptPrefix, values, definition, tally = "records" }) {
+// One skos:ConceptScheme. `values` arrive in the order they are offered (emitted as
+// cori:order); none at all is a scheme without concepts. What a concept stands for in
+// the index, whenever its display label isn't the index token: `indexValues`, the raw
+// catalogue tokens (bp:indexValue), or `indexQuery`, a query of its own
+// (bp:indexQuery). `tally` names what the count in the trailing comment counts. How a
+// set was built is said in its file's header comment, not on the cards.
+function scheme({ schemeName, schemeLabel, conceptPrefix, values, tally = "records" }) {
     const concepts = values.map((v, i) => ({ ...v, order: i + 1, iri: `bp:${conceptPrefix}-${slug(v.label)}` }))
     const lines = [
         `bp:${schemeName} a skos:ConceptScheme ;`,
-        `    skos:prefLabel ${ttlString(schemeLabel)}@de ;`,
-        `    skos:definition ${ttlString(definition)}@de` + (concepts.length ? " ;" : " ."),
+        `    skos:prefLabel ${ttlString(schemeLabel)}@de` + (concepts.length ? " ;" : " ."),
     ]
     if (concepts.length) {
         lines.push(`    skos:hasTopConcept`)
@@ -198,9 +196,6 @@ writeFileSync(outPath, conceptScheme({
         + `(a long tail of one-offs and typos covering ${belowThreshold.reduce((n, v) => n + v.count, 0).toLocaleString("en")} records in total) `
         + `and ${mediumLike} medium-like terms (physical form, not content genre). `
         + `Offered in GENRE_FIRST order, then by record count.`,
-    definition: `Die ${genres.length} häufigsten Genre-Angaben im Katalog. ` + (offersDerived
-        ? `Bei Romanen, Krimis und anderer Literatur ist das Genre aus dem Untertitel abgelesen (etwa „Kriminalroman“): Was dort keins nennt, fehlt.`
-        : `Romane tragen dort meist kein Genre: Sie findest du über Autor*innen und Titel.`),
 }))
 console.log(`wrote ${outPath} (${genres.length} concepts; dropped ${belowThreshold.length} below min-count, ${mediumLike} medium-like)`)
 
@@ -248,7 +243,6 @@ const books = await countRecords(BOOKS)
 const booksWithoutLanguage = await countRecords(`${BOOKS} AND ${NO_LANGUAGE}`)
 const recentBooks = await countRecords(`${BOOKS} AND publishDateSort:[${RECENT_FROM} TO *]`)
 const recentBooksWithoutLanguage = await countRecords(`${BOOKS} AND publishDateSort:[${RECENT_FROM} TO *] AND ${NO_LANGUAGE}`)
-const shareWithoutLanguage = Math.round(100 * booksWithoutLanguage / books)
 
 const languagesPath = resolve(OUT_DIR, "language-values.ttl")
 writeFileSync(languagesPath, conceptScheme({
@@ -264,9 +258,6 @@ writeFileSync(languagesPath, conceptScheme({
         + `(covering ${nonLanguage.reduce((n, v) => n + v.count, 0).toLocaleString("en")} records). `
         + `Offered by record count. Books without a language: ${booksWithoutLanguage.toLocaleString("en")} of ${books.toLocaleString("en")}; `
         + `published since ${RECENT_FROM}: ${recentBooksWithoutLanguage.toLocaleString("en")} of ${recentBooks.toLocaleString("en")}.`,
-    definition: `Die ${languages.length} häufigsten Sprachen im Katalog, die häufigste zuerst. `
-        + `Bei ${shareWithoutLanguage} % der Bücher, vor allem älteren, ist keine Sprache erfasst: `
-        + `Sie fallen heraus, sobald du eine Sprache wählst.`,
 }))
 console.log(`wrote ${languagesPath} (${languages.length} concepts; dropped ${languagesBelow.length} below min-count, ${nonLanguage.length} non-language codes)`)
 
@@ -338,9 +329,6 @@ writeFileSync(mediaPath, conceptScheme({
         + `and ${mediaExcluded.length} archival/opaque formats (${mediaExcluded.map(v => v.label).join(", ")}). `
         + (contentMedia.length ? `${contentMedia.map(c => c.label).join(" and ")} are content types across all media (bp:indexQuery). ` : "")
         + `Offered by record count.`,
-    definition: `Die häufigsten Medienarten im Katalog, die häufigste zuerst. `
-        + `Manche Katalogbegriffe heißen hier anders: Aus „Druckschrift“ wird „Buch“.`
-        + (contentMedia.length ? ` „Hörbuch“ und „Musik“ gelten für CD, Download und Schallplatte zugleich, soweit der Katalog den Inhalt nennt.` : ""),
 }))
 console.log(`wrote ${mediaPath} (${media.length} concepts; dropped ${mediaBelow.length} below min-count, ${mediaExcluded.length} excluded, ${merged} merged, ${contentMedia.length} content types)`)
 
@@ -376,8 +364,6 @@ writeFileSync(audiencePath, conceptScheme({
         ? `The age groups: fixed bands over the catalogue's age recommendation (${AGE_FIELD}, "ab N"), each a range query (bp:indexQuery); `
             + `adults are what recommends no age below ${ADULT_FROM} and carries no children's or youth genre. Offered in this order.`
         : `The age groups: none, the index carries no age recommendation (${AGE_FIELD}).`,
-    definition: `Nach der Altersempfehlung im Katalog („ab 8“). Filme und E-Books tragen keine: `
-        + `Mit „Erwachsene“ bleiben sie dabei, mit einer Altersgruppe für Kinder fallen sie heraus.`,
 }))
 console.log(`wrote ${audiencePath} (${audiences.length} concepts)`)
 
@@ -420,14 +406,12 @@ if (offers(COPIES_FIELD) && offers(AGE_FIELD)) {
             conceptPrefix: "author-suggestion",
             values: forAdults,
             tally: "copies",
-            definition: `Von ihren neueren Romanen und Erzählungen hat die Bibliothek die meisten Exemplare.`,
         }) + "\n" + scheme({
             schemeName: "ChildrensAuthorSuggestions",
             schemeLabel: "Vorschläge für Kinder- und Jugendbuchautor*innen",
             conceptPrefix: "childrens-author-suggestion",
             values: forChildren,
             tally: "copies",
-            definition: `Von ihren neueren Büchern für Kinder und Jugendliche hat die Bibliothek die meisten Exemplare.`,
         }))
     console.log(`wrote ${authorsPath} (${forAdults.length} authors for adults, ${forChildren.length} for children)`)
 } else {

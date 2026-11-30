@@ -215,15 +215,6 @@ function constraints(profileStore, profileSubject, { preferences = true } = {}) 
     ]
 }
 
-// One profile value as a Solr clause over its field's index mapping, or null when the
-// value has no index counterpart.
-export function buildValueQuery(property, obj, profileStore) {
-    const v = getVocab()
-    const clauses = factClauses(v, getLinkedIndices(v, property), obj, profileStore)
-    if (clauses.length === 0) return null
-    return clauses.length === 1 ? clauses[0] : `(${clauses.join(" OR ")})`
-}
-
 // Everything the enabled Solr lanes draw on together, with or without the profile's
 // preference filters: the two counts side by side show what the filters leave over.
 // null when no enabled lane has anything to search with.
