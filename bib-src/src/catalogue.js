@@ -214,7 +214,7 @@ export async function searchBooks(endpoint, text, rows = 8, extra = {}) {
     return { docs, total: numFound }
 }
 
-// The title search of the "Titel hinzufügen" card: searchBooks, one line per work. The
+// The title search of the "Titel direkt hinzufügen" card: searchBooks, one line per work. The
 // print and e-book records of a work are lifted above its film and audio ones (the raw
 // index tokens behind the media types Buch and E-Book), so they stand for it. Where the
 // index knows how many copies the library holds, titles it holds many of rise: among

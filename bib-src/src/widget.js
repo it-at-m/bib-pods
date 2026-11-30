@@ -29,11 +29,11 @@ const STORAGE_LABELS = {
     solid: "Speicherort: in deinem Solid Pod",
 }
 
-// The profile assistant's card that asks for liked titles; „Titel hinzufügen“ opens it
+// The profile assistant's card that asks for liked titles; „Titel direkt hinzufügen“ opens it
 // on its own.
 const TITLE_CARD = "titles"
 
-// Shown on the "Titel hinzufügen" launcher. The label says what the button does; this
+// Shown on the "Titel direkt hinzufügen" launcher. The label says what the button does; this
 // says what it accepts, which is the part nobody would guess — a search is only one of
 // several handles on a title. Everything named here actually resolves.
 const ADD_TITLE_TIP = "<strong>Einen Titel nennen, den du magst</strong>"
@@ -601,7 +601,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
         cards: [{
             id: TITLE_CARD,
             // a question among the deck's questions; on its own, what its launcher says
-            title: (store, { alone }) => alone ? "Titel hinzufügen" : "Welche Bücher hast du zuletzt gern gelesen?",
+            title: (store, { alone }) => alone ? "Titel direkt hinzufügen" : "Welche Bücher hast du zuletzt gern gelesen?",
             hint: store => catalogueSource.hint(BP + "savedBook", store),
             render: renderTitleCard,
         }],
@@ -649,7 +649,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
     }
 
     // The ways to add to the profile, side by side in its heading line: the SDK's own
-    // assistant launcher, then „Titel hinzufügen“. The header belongs to the profile
+    // assistant launcher, then „Titel direkt hinzufügen“. The header belongs to the profile
     // primitive, and its refresh() replaces only .cori-profile-sections, so the row is
     // built once and survives re-renders.
     let enrichRowMounted = false
@@ -664,7 +664,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
         const addTitle = document.createElement("button")
         addTitle.type = "button"
         addTitle.className = "bp-enrich-btn"
-        addTitle.textContent = "Titel hinzufügen"
+        addTitle.textContent = "Titel direkt hinzufügen"
         addTitle.addEventListener("click", openAddTitle)
         header.querySelector(".cori-profile-launchers").appendChild(addTitle)
         // show(), not schedule(): the label says what the button does but not what it
@@ -689,7 +689,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
         profileEl.assist()
     }
 
-    // „Titel hinzufügen“, wherever it is offered: the assistant's title card on its own.
+    // „Titel direkt hinzufügen“, wherever it is offered: the assistant's title card on its own.
     function openAddTitle() {
         tip.hide()
         profileEl.assist(TITLE_CARD)
@@ -906,7 +906,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
     // An unreachable result shows as a quiet note in place of the lanes; an empty one
     // offers the two ways to give the profile something to work with.
     const SHELF_NOTES = {
-        empty: "Noch keine Vorschläge. Sobald dein Profil passende Angaben enthält, erscheinen sie hier.",
+        empty: "Noch keine Vorschläge. Zwei Wege füllen dein Profil:",
         filtered: "Mit deinen Einschränkungen bleibt gerade kein Vorschlag übrig.",
         unreachable: "Das Schaufenster kann gerade nicht geladen werden. Bitte versuche es später erneut.",
     }
@@ -1109,7 +1109,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
         note.textContent = SHELF_NOTES.empty
         const actions = document.createElement("p")
         actions.className = "bp-shelf-empty-actions"
-        actions.append(actionButton("Fragen beantworten", openAssistant), actionButton("Titel hinzufügen", openAddTitle))
+        actions.append(actionButton("Fragen beantworten", openAssistant), actionButton("Titel direkt hinzufügen", openAddTitle))
         box.append(note, actions)
         return box
     }
@@ -1167,7 +1167,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
                     const byTitle = strategy.properties.includes(BP + "savedBook")
                     const link = document.createElement("a")
                     link.href = "#"
-                    link.textContent = byTitle ? "Titel hinzufügen" : "Fragen beantworten"
+                    link.textContent = byTitle ? "Titel direkt hinzufügen" : "Fragen beantworten"
                     link.addEventListener("click", (e) => {
                         e.preventDefault()
                         laneStatusDialog.close()
@@ -1369,7 +1369,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
     closeOnBackdrop(laneStatusDialog)
     root.querySelector("#bp-lane-status-close").addEventListener("click", () => laneStatusDialog.close())
     // A modal dialog sits in the top layer, above the page's tip, so the dialog gets a
-    // tip of its own. show(), not schedule(): like the „Titel hinzufügen“ launcher,
+    // tip of its own. show(), not schedule(): like the „Titel direkt hinzufügen“ launcher,
     // the explanation arrives on contact.
     const dialogTip = createTip(laneStatusDialog)
     const revealCheckTip = () => dialogTip.show(CHECK_TIP, checkRecLink)

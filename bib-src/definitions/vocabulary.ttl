@@ -29,7 +29,7 @@ bp:favoriteWork a rdf:Property ;
     rdfs:range bf:Work ;
     cori:inSection bp:TasteSection ;
     cori:order 50 ;
-    cori:assistantQuestion false . # free text no strategy reads; a liked book goes in through „Titel hinzufügen“
+    cori:assistantQuestion false . # free text no strategy reads; a liked book goes in through „Titel direkt hinzufügen“
 
 bp:favoriteAuthor a rdf:Property ;
     rdfs:label "favorite author"@en, "Autor*in"@de ;
@@ -342,7 +342,7 @@ bp:addsTitleTo a rdf:Property ;
 
 bp:BookSelection a cori:UserAction ;
     rdfs:label "save a book"@en, "Buch merken"@de ;
-    rdfs:comment "„+“ an einer Katalogkarte oder „Titel hinzufügen“ öffnet den Dialog „Was gefällt dir an diesem Buch?“."@de ;
+    rdfs:comment "„+“ an einer Katalogkarte oder „Titel direkt hinzufügen“ öffnet den Dialog „Was gefällt dir an diesem Buch?“."@de ;
     bp:addsTitleTo bp:savedBook ;
     bp:followUpQuestion bp:favoriteAuthor, bp:favoriteGenre, bp:interestedIn, bp:interestedInPlace .
 

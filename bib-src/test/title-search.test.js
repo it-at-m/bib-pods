@@ -1,4 +1,4 @@
-// The title search of the "Titel hinzufügen" card: one line per work, with its media.
+// The title search of the "Titel direkt hinzufügen" card: one line per work, with its media.
 import test from "node:test"
 import assert from "node:assert/strict"
 import { suggestBooks, searchTitles } from "../src/catalogue.js"
