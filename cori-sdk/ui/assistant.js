@@ -614,7 +614,12 @@ export async function openAssistant({ host, onChange, only = null }) {
         nextBtn.hidden = last
         // one filled button per card: the way on, or out on the last one
         doneBtn.classList.toggle("button", last)
-        ;(focusFirst ?? (last ? doneBtn : nextBtn)).focus()
+        // On a touch screen a focused search field brings up the keyboard, which then
+        // covers most of the card: there the card's button takes the focus, and the
+        // field is a tap away.
+        const touch = window.matchMedia?.("(pointer: coarse)").matches
+        const first = touch && focusFirst?.tagName === "INPUT" ? null : focusFirst
+        ;(first ?? (last ? doneBtn : nextBtn)).focus()
     }
 
     // "Fertig" after a walk through several cards: what the profile gained since the

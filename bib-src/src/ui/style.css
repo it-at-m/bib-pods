@@ -47,7 +47,7 @@
    the lane's query on the docs query page — deliberately NOT styled as a link (a
    power-user affordance): only the cursor reveals it. Both states pinned so host
    anchor rules can't restyle it. */
-.bp-cf-title .bp-cf-more { margin-left: 10px; font-size: 13px; font-weight: 400; color: #8a8378; white-space: nowrap; }
+.bp-cf-title .bp-cf-more { display: inline-block; margin-left: 10px; font-size: 13px; font-weight: 400; color: #8a8378; white-space: nowrap; }
 .bp-cf-title a.bp-cf-more, .bp-cf-title a.bp-cf-more:hover { color: #8a8378; text-decoration: none; cursor: pointer; }
 
 /* viewport: positioning context for the absolutely-placed arrows */
@@ -67,8 +67,12 @@
     .bp-cf-slide { flex-basis: calc((100% - 2 * var(--bp-cf-gap)) / 3); }
 }
 @container (max-width: 420px) {
-    .bp-cf { --bp-cf-pad: 28px; --bp-cf-nav: 30px; }
     .bp-cf-slide { flex-basis: 66%; }
+}
+/* The lane's own gutters can't follow its container query (a container doesn't style
+   itself), so they narrow with the screen. */
+@media (max-width: 520px) {
+    .bp-cf { --bp-cf-pad: 28px; --bp-cf-nav: 30px; }
 }
 
 /* the card: cover on top, title/author below (their column-reverse wrap) */
@@ -436,6 +440,11 @@ dialog.cori-assistant {
     color: #222;
 }
 dialog.cori-assistant::backdrop { background: rgba(0, 0, 0, 0.4); }
+/* The host's list rules reach into the dialogs (TYPO3: .maincontents ul { padding-left:
+   4rem } and .maincontents ul li { position: relative; z-index: 50 }): lists would be
+   indented, and their items would paint over a dialog's sticky foot. */
+dialog.cori-assistant ul, dialog.bp-modal ul, dialog.cori-turtle-view ul { padding-left: 0; }
+dialog.cori-assistant ul li, dialog.bp-modal ul li, dialog.cori-turtle-view ul li { position: static; z-index: auto; }
 /* display values set below would otherwise override the hidden attribute */
 dialog.cori-assistant [hidden] { display: none !important; }
 .cori-assistant-question { margin: 0 0 6px; font-size: 20px; line-height: 1.25; font-weight: 600; }
