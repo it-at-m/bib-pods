@@ -1130,7 +1130,7 @@ function mountLanding({ root, solrEndpoint, qdrantEndpoint, solidCallbackUrl, op
     // Beside the heading: that a run is under way, otherwise what the button opens. An
     // open dialog follows every change.
     function renderLaneStatus() {
-        laneStatus.textContent = shelfLoading ? "Lädt …" : "Reihen auswählen"
+        laneStatus.textContent = shelfLoading ? "Lädt …" : "Empfehlungsreihen auswählen"
         if (laneStatusDialog.open) renderLaneRows()
     }
     async function openLaneStatus() {

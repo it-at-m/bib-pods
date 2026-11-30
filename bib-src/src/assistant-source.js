@@ -282,7 +282,7 @@ export function createAssistantSource({ solrEndpoint }) {
         if (usedBy.some(s => resolveStrategyEnabled(s, choices))) return null
         const names = new Intl.ListFormat("de", { type: "conjunction" }).format(usedBy.map(s => `„${s.label}“`))
         return (usedBy.length === 1 ? `Die Reihe ${names} ist ausgeschaltet.` : `Die Reihen ${names} sind ausgeschaltet.`)
-            + " Im Schaufenster schaltest du sie unter „Reihen auswählen“ ein."
+            + " Im Schaufenster schaltest du sie unter „Empfehlungsreihen auswählen“ ein."
     }
 
     // What the answers on a card do. Only the filter cards have something to show: how
