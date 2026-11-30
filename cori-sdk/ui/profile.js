@@ -331,8 +331,10 @@ export class CoriProfile extends HTMLElement {
         return list
     }
 
-    // onAsk (optional): opens the assistant's card for this field — rendered as a
-    // small "+" beside the label when the field can still take entries.
+    // onAsk (optional): opens the assistant's card for this field, while the field can
+    // still take entries. Among value chips it is a "+ weitere" chip at their end, in the
+    // look of the empty fields' "+ <label>" chips; values the app renders itself
+    // (renderFieldValues) get a small "+" beside the label instead.
     async _buildFieldGroup(store, predicate, objects, onAsk = null) {
         const group = document.createElement("div")
         group.className = "cori-profile-field"
@@ -343,15 +345,14 @@ export class CoriProfile extends HTMLElement {
             ?? getLabel(predicate) ?? contractTerm(predicate)
         label.textContent = labelText
         label.title = contractTerm(predicate)
-        if (onAsk) {
-            const addOne = document.createElement("button")
-            addOne.type = "button"
-            addOne.className = "cori-profile-add-one"
-            addOne.textContent = "+"
-            addOne.title = `„${labelText}" ergänzen`
-            addOne.setAttribute("aria-label", `„${labelText}" ergänzen`)
-            addOne.addEventListener("click", onAsk)
-            label.appendChild(addOne)
+        const addButton = (className, text) => {
+            const btn = document.createElement("button")
+            btn.type = "button"
+            btn.className = className
+            btn.textContent = text
+            btn.setAttribute("aria-label", `„${labelText}" ergänzen`)
+            btn.addEventListener("click", onAsk)
+            return btn
         }
         let notice = null
         try { notice = await this.annotateField?.(predicate, store) } catch (err) {
@@ -372,12 +373,23 @@ export class CoriProfile extends HTMLElement {
             console.error("[cori-profile] renderFieldValues failed, falling back to chips:", err)
         }
         if (custom) {
+            if (onAsk) {
+                const addOne = addButton("cori-profile-add-one", "+")
+                addOne.title = `„${labelText}" ergänzen`
+                label.appendChild(addOne)
+            }
             group.appendChild(custom)
             return group
         }
         const chips = document.createElement("ul")
         chips.className = "cori-profile-chips"
         chips.append(...objects.map(o => this._buildChip(store, predicate, o)))
+        if (onAsk) {
+            const more = document.createElement("li")
+            more.className = "cori-profile-chips-add"
+            more.appendChild(addButton("cori-profile-add-field", "+ weitere"))
+            chips.appendChild(more)
+        }
         group.appendChild(chips)
         return group
     }

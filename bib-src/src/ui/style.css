@@ -377,6 +377,8 @@ cori-profile .cori-profile-chips li {
     font-size: 0.85em;
     list-style: none;
 }
+/* the "+ weitere" chip at the end of a field's values: the item itself is no chip */
+cori-profile .cori-profile-chips li.cori-profile-chips-add { padding: 0; background: none; border: none; font-size: inherit; }
 cori-profile .cori-profile-chip-remove {
     background: none;
     border: none;
