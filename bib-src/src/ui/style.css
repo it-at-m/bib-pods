@@ -1044,6 +1044,22 @@ dialog.cori-turtle-view {
     max-height: 92vh;
 }
 dialog.cori-turtle-view::backdrop { background: rgba(0, 0, 0, 0.4); }
+/* <cori-profile>'s "Profil leeren" dialog, framed like the others */
+dialog.cori-clear-dialog {
+    padding: 24px 28px;
+    border: none;
+    border-radius: var(--border-radius, 12px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    max-width: min(440px, 92vw);
+    box-sizing: border-box;
+    color: #222;
+}
+dialog.cori-clear-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+dialog.cori-clear-dialog h3 { margin: 0 0 10px; }
+dialog.cori-clear-dialog p { margin: 0; }
+.cori-clear-log { display: block; margin: 14px 0 0; cursor: pointer; }
+.cori-clear-log[hidden] { display: none; }
+.cori-clear-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px !important; }
 .cori-turtle-view-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
 .cori-turtle-view-header h3 { margin: 0; margin-right: auto; }
 /* The expert tools: quiet grey links (as .bp-aside), brand colour only on hover. Pinned

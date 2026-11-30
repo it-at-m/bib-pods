@@ -1,4 +1,4 @@
-import { loadStore, loadAsTurtle, addTriple, removeProfileFact, changeProfileFacts, clearStorage, isStorageReady, getStorageEntryName } from "../storage/index.js"
+import { loadStore, loadAsTurtle, addTriple, removeProfileFact, changeProfileFacts, clearStorage, keepsChangeLog, loadChangeLog, isStorageReady, getStorageEntryName } from "../storage/index.js"
 import { getProfileSubject, getVocab, getLabel, getPluralLabel, getOne, contractTerm, expandTerm, sectionPlan, storageErrorMessage, RDFS_LABEL, RDF_TYPE, CORI, closeOnBackdrop } from "../utils.js"
 import { validateProfile } from "../shacl.js"
 import { openAssistant, askableFields } from "./assistant.js"
@@ -108,6 +108,7 @@ export class CoriProfile extends HTMLElement {
                     <summary aria-label="Profil verwalten" title="Profil verwalten">⋯</summary>
                     <div class="cori-profile-actions">
                         <button type="button" data-action="download">Herunterladen</button>
+                        <button type="button" data-action="download-log" hidden>Verlauf herunterladen</button>
                         <button type="button" data-action="clear" hidden>Leeren</button>
                         <button type="button" data-action="inspect">Rohdaten anzeigen</button>
                     </div>
@@ -121,6 +122,7 @@ export class CoriProfile extends HTMLElement {
 
         this.querySelector(".cori-profile-fill").addEventListener("click", () => this.assist())
         this.querySelector('[data-action="download"]').addEventListener("click", () => this._download())
+        this.querySelector('[data-action="download-log"]').addEventListener("click", () => this._downloadLog())
         this.querySelector('[data-action="inspect"]').addEventListener("click", () => this._inspect())
         this.querySelector('[data-action="clear"]').addEventListener("click", () => this._clear())
         this._wireMenu()
@@ -149,10 +151,12 @@ export class CoriProfile extends HTMLElement {
 
     // facts: the profile subject has facts. entries: the storage holds anything beyond
     // the structural base triple (e.g. settings under another subject), which is what
-    // clearing acts on.
+    // clearing acts on. Where a log of changes is kept, it can be downloaded, and
+    // clearing stays on offer for an empty profile too: the log may still hold its past.
     _setContentState({ facts, entries }) {
         this.toggleAttribute("data-empty", !facts)
-        this.querySelector('[data-action="clear"]').hidden = !entries
+        this.querySelector('[data-action="download-log"]').hidden = !keepsChangeLog()
+        this.querySelector('[data-action="clear"]').hidden = !entries && !keepsChangeLog()
     }
 
     // Empty sections alone would read as "no profile entries" — when the storage
@@ -510,30 +514,69 @@ export class CoriProfile extends HTMLElement {
         }
     }
 
+    _saveAs(turtle, name) {
+        const url = URL.createObjectURL(new Blob([turtle], { type: "text/turtle" }))
+        const a = document.createElement("a")
+        a.href = url
+        a.download = name
+        a.click()
+        URL.revokeObjectURL(url)
+    }
+
     async _download() {
         try {
-            const url = URL.createObjectURL(new Blob([await loadAsTurtle()], { type: "text/turtle" }))
-            const a = document.createElement("a")
-            a.href = url
-            a.download = this.getAttribute("download-name") ?? "profile.ttl"
-            a.click()
-            URL.revokeObjectURL(url)
+            this._saveAs(await loadAsTurtle(), this.getAttribute("download-name") ?? "profile.ttl")
         } catch (err) {
             console.error("[cori-profile] download failed:", err)
             window.alert("Profil konnte nicht heruntergeladen werden:\n" + storageErrorMessage(err))
         }
     }
 
-    async _clear() {
-        if (!window.confirm("Wirklich alle Einträge im Profil löschen? Dies kann nicht rückgängig gemacht werden.")) return
+    // The log of changes as the storage holds it.
+    async _downloadLog() {
         try {
-            await clearStorage()
-            await this.refresh()
-            this._emitChange()
+            const log = await loadChangeLog()
+            if (!log) return window.alert("Es gibt noch keinen Verlauf.")
+            this._saveAs(log, this.getAttribute("download-log-name") ?? "provenance.ttl")
         } catch (err) {
-            console.error("[cori-profile] clearStorage failed:", err)
-            window.alert("Profil konnte nicht geleert werden:\n" + storageErrorMessage(err))
+            console.error("[cori-profile] log download failed:", err)
+            window.alert("Verlauf konnte nicht heruntergeladen werden:\n" + storageErrorMessage(err))
         }
+    }
+
+    // Asks before emptying, and whether the log of changes goes too (where one is
+    // kept): without it, what was in the profile could still be read from the log.
+    _clear() {
+        if (!this._clearDialog) {
+            const d = document.createElement("dialog")
+            d.className = "cori-clear-dialog"
+            d.innerHTML = `
+                <h3>Profil leeren</h3>
+                <p>Alle Einträge im Profil werden gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+                <label class="cori-clear-log"><input type="checkbox"> Auch den Verlauf meiner Änderungen löschen</label>
+                <p class="cori-clear-actions">
+                    <button type="button" class="cori-clear-cancel button">Abbrechen</button>
+                    <button type="button" class="cori-clear-confirm button">Leeren</button>
+                </p>`
+            d.querySelector(".cori-clear-cancel").addEventListener("click", () => d.close())
+            d.querySelector(".cori-clear-confirm").addEventListener("click", async () => {
+                d.close()
+                try {
+                    await clearStorage({ withChangeLog: keepsChangeLog() && d.querySelector("input").checked })
+                    await this.refresh()
+                    this._emitChange()
+                } catch (err) {
+                    console.error("[cori-profile] clearStorage failed:", err)
+                    window.alert("Profil konnte nicht geleert werden:\n" + storageErrorMessage(err))
+                }
+            })
+            closeOnBackdrop(d)
+            this.appendChild(d)
+            this._clearDialog = d
+        }
+        this._clearDialog.querySelector(".cori-clear-log").hidden = !keepsChangeLog()
+        this._clearDialog.querySelector("input").checked = true
+        this._clearDialog.showModal()
     }
 
     _emitChange() {

@@ -1,10 +1,10 @@
 // Storage abstraction. The app reads/writes an RDF graph via the active backend; each
 // backend (local, solid, …) implements
-// { isReady, warmup, load, save, appendDoc, getInfo, getEntryName }.
+// { isReady, warmup, load, save, appendDoc, readDoc, removeDoc, getInfo, getEntryName }.
 // Adding a new backend means dropping in a new module here and wiring it in BACKENDS.
 import { serializeTurtle, getProfileSubject, quadKey, CORI, RDF_TYPE, RDFS_LABEL } from "../utils.js"
 import { addTriple as addTripleToStore } from "@foerderfunke/sem-ops-utils/core"
-import { recordChange } from "./provenance.js"
+import { recordChange, keepsChanges, readChanges, forgetChanges } from "./provenance.js"
 import * as localBackend from "./local-storage.js"
 import * as sessionBackend from "./session-storage.js"
 import * as solidBackend from "./solid.js"
@@ -178,10 +178,20 @@ export const changeProfileFacts = ({ remove = [], add = [] }) => mutate(store =>
 
 // Empties the profile down to its bare typing triple. A mutation of the loaded graph,
 // not a save of a fresh one, so the facts being dropped show up in the diff.
-export const clearStorage = () => mutate(store => {
-    for (const q of store.getQuads()) store.removeQuad(q)
-    addTripleToStore(store, getProfileSubject(), RDF_TYPE, PROFILE_TYPE)
-})
+// `withChangeLog` deletes the log of changes as well, once the emptying itself went
+// into it: nothing of what the profile held is left in the storage then.
+export async function clearStorage({ withChangeLog = false } = {}) {
+    await mutate(store => {
+        for (const q of store.getQuads()) store.removeQuad(q)
+        addTripleToStore(store, getProfileSubject(), RDF_TYPE, PROFILE_TYPE)
+    })
+    if (withChangeLog) await forgetChanges()
+}
+
+// The log of changes kept beside the profile (see provenance.js): whether one is kept,
+// and its text ("" while there is none).
+export const keepsChangeLog = keepsChanges
+export const loadChangeLog = readChanges
 
 export const addInquiryFacts = (facts) => mutate(store => {
     const defaultSubject = getProfileSubject()

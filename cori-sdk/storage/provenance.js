@@ -61,6 +61,17 @@ async function chunkFor(added, removed, now, existing) {
     return (missing.length ? missing.join("\n") + "\n\n" : "") + body.replace(LABELLED_SUBJECT, "[] ") + "\n"
 }
 
+// Is a log kept at all?
+export const keepsChanges = () => Boolean(filename())
+
+// The log as it is stored: "" when there is none.
+export const readChanges = async () => filename() ? await getStorage().readDoc(filename()) : ""
+
+// Deletes the log, the only way a change once recorded leaves the storage again.
+export async function forgetChanges() {
+    if (filename()) await getStorage().removeDoc(filename())
+}
+
 // Never throws: the profile is already saved by the time this runs, so a log that
 // cannot be written must not fail the user's edit.
 export async function recordChange({ added, removed }) {

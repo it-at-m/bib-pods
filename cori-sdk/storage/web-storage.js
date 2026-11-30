@@ -36,6 +36,10 @@ export function createWebStorageBackend({ storage, kind, info }) {
             storage.setItem(docKey(filename), existing + await chunkFor(existing))
         },
 
+        readDoc: async (filename) => storage.getItem(docKey(filename)) ?? "",
+
+        removeDoc: async (filename) => storage.removeItem(docKey(filename)),
+
         getInfo: () => ({ Speicherung: info }),
 
         getEntryName: () => key(),

@@ -296,6 +296,18 @@ export async function appendDoc(filename, chunkFor) {
     await putResource(uri, existing + await chunkFor(existing), session)
 }
 
+// Such a document as it is stored, "" when there is none.
+export async function readDoc(filename) {
+    return readText(await siblingUri(filename))
+}
+
+// Deletes such a document; one that isn't there is as good as deleted.
+export async function removeDoc(filename) {
+    const uri = await siblingUri(filename)
+    const resp = await session.authFetch(uri, { method: "DELETE" })
+    if (!resp.ok && resp.status !== 404) throw new Error(`Action on \`${uri}\` failed: \`${resp.status}\` \`${resp.statusText}\`.`)
+}
+
 // "" when the pod has no such resource yet — a 404 is the ordinary first-run case
 // rather than the failure getResource would raise.
 //
