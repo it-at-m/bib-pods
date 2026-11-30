@@ -13,7 +13,9 @@ const SKOS = "http://www.w3.org/2004/02/skos/core#"
 // A card asks one field. How it is answered follows from the field's declaration:
 //   - cori:allowedValues (a closed value set): chips to switch on and off, in the
 //     concepts' cori:order, the first few in view and the rest behind a fold, with the
-//     scheme's skos:definition beside them (where do these values come from)
+//     scheme's skos:definition beside them (where do these values come from). A set
+//     with more chips than are in view gets the search field of the open fields too:
+//     what is typed narrows the chips, over the whole set
 //   - anything else: a search field, the chosen values as removable chips, and
 //     suggestions to tap
 // The answers are stored at once, so the profile behind the dialog follows along.
@@ -256,7 +258,21 @@ export async function openAssistant({ host, onChange, only = null }) {
     function closedField(field, choices) {
         const wrap = el("div", "cori-assistant-field")
         const list = el("ul", "cori-assistant-chips")
-        wrap.appendChild(list)
+        const status = el("p", "cori-assistant-status")
+        status.setAttribute("role", "status")
+        status.hidden = true
+        // the search field, where the fold hides part of the set
+        let input = null
+        if (choices.concepts.length > CLOSED_IN_VIEW) {
+            input = el("input", "cori-assistant-input cori-assistant-filter")
+            input.type = "text"
+            input.autocomplete = "off"
+            input.spellcheck = false
+            input.placeholder = getText(field, CORI + "assistantExample") ?? "Suchen"
+            input.setAttribute("aria-label", `${nameOf(field)} durchsuchen`)
+            wrap.appendChild(input)
+        }
+        wrap.append(list, status)
         if (choices.source) wrap.appendChild(el("p", "cori-assistant-caption cori-assistant-source", choices.source))
         let open = false
         const termOf = c => termsOf(field).find(t => choices.storeAsIri ? t.value === c.iri : t.value === c.label)
@@ -271,19 +287,43 @@ export async function openAssistant({ host, onChange, only = null }) {
                 ? [{ predicate: field, object: c.iri }, { subject: c.iri, predicate: RDFS_LABEL, object: c.label }]
                 : [{ predicate: field, object: c.label }])
         })
+        // the chips to show: all whose label holds what is typed, else the first few
+        // and what is switched on (that stays in view, wherever it sorts)
+        const shownChips = () => {
+            const typed = input?.value.trim().toLocaleLowerCase("de-DE") ?? ""
+            return typed
+                ? choices.concepts.filter(c => c.label.toLocaleLowerCase("de-DE").includes(typed))
+                : choices.concepts.filter((c, i) => open || i < CLOSED_IN_VIEW || termOf(c))
+        }
         const render = () => {
             const full = isFull(field)
-            // what is switched on stays in view, wherever it sorts
-            const visible = choices.concepts.filter((c, i) => open || i < CLOSED_IN_VIEW || termOf(c))
+            const typed = Boolean(input?.value.trim())
+            const visible = shownChips()
             const chips = visible.map(c => {
                 const on = Boolean(termOf(c))
                 const li = chip(c.label, { pressed: on, key: c.iri, onClick: () => toggle(c) })
                 if (full && !on) li.firstChild.disabled = true
                 return li
             })
-            const hidden = choices.concepts.length - visible.length
+            const hidden = typed ? 0 : choices.concepts.length - visible.length
             fill(list, [...chips, ...foldToggle(hidden, `${hidden} weitere`, () => { open = true; render() })])
+            status.hidden = !(typed && visible.length === 0)
+            status.textContent = status.hidden ? "" : "Dazu gibt es hier nichts."
         }
+        input?.addEventListener("input", render)
+        input?.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && input.value) {
+                // first Escape gives up the search, the next one closes the dialog
+                e.preventDefault()
+                input.value = ""
+                render()
+            } else if (e.key === "Enter") {
+                // one chip left: Enter switches it
+                e.preventDefault()
+                const left = input.value.trim() ? shownChips() : []
+                if (left.length === 1) toggle(left[0]).then(() => { input.value = ""; render() })
+            }
+        })
         render()
         refreshers.push(render)
         return wrap

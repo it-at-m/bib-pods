@@ -63,6 +63,7 @@ bp:favoriteGenre a rdf:Property ;
     cori:storeAs cori:LabelLiteral ;
     bp:explanationPhrase "du das Genre {value} magst"@de ;
     cori:assistantPrompt "Welche Arten von Büchern liest du gern?"@de ;
+    cori:assistantExample "Genre suchen, z. B. Krimi"@de ;
     bp:linkedToIndex [
         bp:labelField "genre" ;
         bp:iriField "genre_uri_str_mv"
@@ -116,6 +117,7 @@ bp:preferredLanguage a rdf:Property, bp:RecommendationFilter ;
     cori:storeAs cori:ConceptIri ;
     bp:explanationPhrase "es auf {value} erschienen ist"@de ;
     cori:assistantPrompt "Möchtest du nur in bestimmten Sprachen lesen?"@de ;
+    cori:assistantExample "Sprache suchen, z. B. Englisch"@de ;
     cori:assistantHint "Optional. Ohne Auswahl bekommst du alle Sprachen; jede Auswahl hier verkleinert alle Reihen."@de ;
     bp:linkedToIndex [
         bp:labelField "language"
@@ -137,6 +139,7 @@ bp:preferredMedium a rdf:Property, bp:RecommendationFilter ;
     cori:storeAs cori:ConceptIri ;
     bp:explanationPhrase "es als {value} vorliegt"@de ;
     cori:assistantPrompt "Möchtest du nur bestimmte Medienarten?"@de ;
+    cori:assistantExample "Medienart suchen, z. B. E-Book"@de ;
     cori:assistantHint "Optional. Ohne Auswahl bekommst du alle Medienarten; jede Auswahl hier verkleinert alle Reihen."@de ;
     bp:linkedToIndex [
         bp:labelField "format"

@@ -448,6 +448,8 @@ dialog.cori-assistant [hidden] { display: none !important; }
 /* where a closed set comes from: under its chips, not above a list like the others */
 .cori-assistant-source { margin: 10px 0 0; }
 .cori-assistant-status { margin: 8px 0 0; font-size: 0.85em; color: #888; }
+/* the search field above a closed set's chips keeps its distance from them */
+.cori-assistant-filter { margin-bottom: 14px !important; }
 /* same host-input overrides as the Solid connect field */
 .cori-assistant-input {
     display: block;
