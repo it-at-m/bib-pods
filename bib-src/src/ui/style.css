@@ -926,14 +926,13 @@ dialog.bp-lane-status-dialog {
    <summary> acting as a plain, non-interactive heading. */
 .bp-top-blocks { display: flex; flex-direction: column; gap: 1.5rem; }
 /* Their headings follow the column headings of the library's website (its search page,
-   .resultheader h2): the condensed heading face and the icon at the right in the
-   contrast colour. The values are the site's, in px (its own are rem on
+   .resultheader h2): the condensed heading face and the icon in the contrast colour,
+   here in front of the heading. The values are the site's, in px (its own are rem on
    a 62.5% root); the face comes from the site, elsewhere the fallbacks stand in. */
 .bp-collapsible > summary {
     display: flex;
-    align-items: flex-end;   /* beside a heading that wraps, the icon stays on its last line */
-    justify-content: space-between;
-    gap: 12px;
+    align-items: flex-start;   /* beside a heading that wraps, the icon stays on its first line */
+    gap: 6px;
     margin-bottom: 12px;
     cursor: pointer;
     list-style: none;
@@ -1008,7 +1007,7 @@ dialog.bp-lane-status-dialog {
 .bp-privacy-full hr { margin-top: 16px; border: none; border-top: 1px solid #e4e0d7; }
 
 /* Once activated the top blocks collapse to a row of their headings at text size, each
-   with its icon right beside it; the intro goes by "Intro" instead of its claim. A block the
+   behind its icon; the intro goes by "Intro" instead of its claim. A block the
    user expands breaks onto its own full-width row and regains the box styling. */
 .bp-intro-short { display: none; }
 .bp-landing.is-activated .bp-intro-claim { display: none; }
@@ -1020,7 +1019,7 @@ dialog.bp-lane-status-dialog {
     border: none;
     background: none;
 }
-.bp-landing.is-activated .bp-collapsible:not([open]) > summary { justify-content: flex-start; align-items: center; gap: 4px; margin-bottom: 0; font-size: 16px; }
+.bp-landing.is-activated .bp-collapsible:not([open]) > summary { align-items: center; gap: 4px; margin-bottom: 0; font-size: 16px; }
 .bp-landing.is-activated .bp-collapsible:not([open]) > summary > .bp-icon { width: 20px; height: 20px; }
 .bp-landing.is-activated .bp-collapsible:not([open]) > summary > .bp-icon svg { height: 13px; }
 .bp-landing.is-activated .bp-collapsible > summary:hover { color: var(--contrastcolor, #d14900); }
