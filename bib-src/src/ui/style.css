@@ -962,8 +962,9 @@ dialog.bp-lane-status-dialog {
    own summaries these stay clickable in every state. They follow the accordions of the
    library's website (.accordeon-container, "Standort" on a branch's page), without its
    rules between the sections: the heading at text size in regular weight (bold while
-   open, underlined on hover), and at the right an angle in the contrast colour that
-   turns over when open. Font and angle values are the site's, in px. The angle is
+   open, underlined on hover), and an angle in the contrast colour that turns over
+   when open, here in front of the heading; what a section holds lines up with the
+   heading's text. Font and angle values are the site's, in px. The angle is
    drawn here: the site's is a glyph of its icon font, and host stylesheets (TYPO3)
    switch the native marker off. */
 .bp-fold { margin: 0; }
@@ -972,7 +973,7 @@ dialog.bp-lane-status-dialog {
     display: block;
     list-style: none;
     cursor: pointer;
-    padding: 6px 50px 6px 0;
+    padding: 6px 0 6px 24px;
     font-size: 18px;
     font-weight: 400;
     line-height: 1.36;
@@ -982,7 +983,7 @@ dialog.bp-lane-status-dialog {
 .bp-fold > summary::after {
     content: "";
     position: absolute;
-    right: 4px;
+    left: 4px;
     top: 11px;
     width: 8px;
     height: 8px;
@@ -995,6 +996,7 @@ dialog.bp-lane-status-dialog {
 .bp-fold[open] > summary::after { transform: translateY(5px) rotate(-135deg); }
 .bp-fold > summary:hover { text-decoration: underline; }
 .bp-fold[open] { padding-bottom: 8px; }
+.bp-fold > :not(summary) { margin-left: 24px; }
 .bp-fold li + li { margin-top: 4px; }
 /* The host's list reset (TYPO3 .maincontents ul/li) strips the markers, so the browser
    defaults are restated here for every list in the three top blocks. */
