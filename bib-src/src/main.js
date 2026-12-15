@@ -16,7 +16,17 @@ setStorageConfig({
     provenanceGenerator: configLookup(CORI + "provenanceGenerator"),
 })
 
+// A Solr select URL stored under this key in the browser's localStorage takes precedence
+// over the built-in endpoint, in this browser only:
+//   localStorage.setItem("bib-pods-solr-endpoint", "http://localhost:8983/solr/interim-index/select")
+const SOLR_ENDPOINT_OVERRIDE_KEY = "bib-pods-solr-endpoint"
+
 export async function mount(root, { solrEndpoint, qdrantEndpoint, solidCallbackUrl, landing, mainHref } = {}) {
+    const solrOverride = localStorage.getItem(SOLR_ENDPOINT_OVERRIDE_KEY)
+    if (solrOverride) {
+        console.log(`[bib-pods] Solr endpoint from localStorage: ${solrOverride}`)
+        solrEndpoint = solrOverride
+    }
     // book-prompt must exist before the widget's applyState first decorates cards,
     // since decorate-cards calls openBookPrompt on user click.
     let applyState = () => {}
