@@ -450,7 +450,9 @@ export async function runImport({
     const startTime = Date.now()
     let total = 0
     let batch = []
-    const deletedOaiIds = []
+    // OAI ids whose latest record in this run is a deletion marker. The harvest can
+    // deliver a record again under the same id after its marker; that record is live.
+    const deletedOaiIds = new Set()
     let lastFullyParsedFileIdx = -1   // absolute index into allFiles
     let inFlight = Promise.resolve()
     let inFlightTag = -1               // file idx fully covered by batch currently in flight
@@ -490,13 +492,14 @@ export async function runImport({
         const oaiRecords = parsed["OAI-PMH"]?.ListRecords?.record ?? []
 
         for (const oaiRecord of oaiRecords) {
+            const oaiId = oaiRecord.header?.identifier
             if (oaiRecord.header?.["@_status"] === "deleted") {
-                const oaiId = oaiRecord.header.identifier
-                if (oaiId) deletedOaiIds.push(oaiId)
+                if (oaiId) deletedOaiIds.add(oaiId)
                 continue
             }
             const doc = mapRecord(oaiRecord)
             if (!doc.id) continue
+            deletedOaiIds.delete(oaiId)
             batch.push(doc)
             if (batch.length >= batchSize) await flush()
         }
@@ -508,12 +511,12 @@ export async function runImport({
     await inFlight
     if (!testMode && inFlightTag >= 0) saveCursor(cursorKey, allFiles[inFlightTag])
 
-    if (deletedOaiIds.length > 0) {
+    if (deletedOaiIds.size > 0) {
         if (postDeletes) {
-            console.log(`Deleting ${deletedOaiIds.length.toLocaleString()} record(s) marked deleted in OAI...`)
-            await postDeletes(deletedOaiIds)
+            console.log(`Deleting ${deletedOaiIds.size.toLocaleString()} record(s) marked deleted in OAI...`)
+            await postDeletes([...deletedOaiIds])
         } else {
-            console.warn(`${deletedOaiIds.length} OAI deletion(s) seen but no postDeletes handler — skipping. Index may have stale records.`)
+            console.warn(`${deletedOaiIds.size} OAI deletion(s) seen but no postDeletes handler — skipping. Index may have stale records.`)
         }
     }
 
@@ -522,5 +525,5 @@ export async function runImport({
 
     const elapsed = (Date.now() - startTime) / 1000
     const rate = elapsed > 0 ? total / elapsed : 0
-    console.log(`Done. ${total.toLocaleString()} records indexed, ${deletedOaiIds.length.toLocaleString()} deleted in ${formatDuration(elapsed)} (${Math.round(rate).toLocaleString()}/s).`)
+    console.log(`Done. ${total.toLocaleString()} records indexed, ${deletedOaiIds.size.toLocaleString()} deleted in ${formatDuration(elapsed)} (${Math.round(rate).toLocaleString()}/s).`)
 }
