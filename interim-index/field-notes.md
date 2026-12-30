@@ -15,12 +15,21 @@ importers. Field names deliberately follow VuFind's standard
 mappings — if the production index is VuFind-based (or wants to stay compatible with
 its ecosystem), the naming carries over as-is.
 
+How this index compares with the MSB Datenindex, the VuFind-based index it@M is
+building, and which mapping choices the Bib-Pods features currently rest on, is written
+up in German along example records in
+[fachdatenschema-uebergabe.md](./fachdatenschema-uebergabe.md).
+
 ## 1. The source data
 
 - **OAI-PMH** MARC21 XML from `data-bib.muenchen.de`, exported by MSB's aDIS/BMS
   library system. Records deleted in the catalogue arrive as OAI deletion markers
-  (`header/@status="deleted"`) and must be deleted from the index by their
-  `oai_identifier` — an importer without a delete handler accumulates stale records.
+  (`header/@status="deleted"`); the importers delete them from the index by their
+  `oai_identifier`, and an importer without a delete handler accumulates stale records.
+  MSB's markers also carry the MARC record with its 001, which OAI-PMH does not
+  require. A record can be delivered again under the same identifier after its marker
+  (338 records in the harvest as of 16 December 2026), so per record the latest state
+  decides.
 - **Record id** = MARC 001, `AK` + digits (e.g. `AK4298169`). The public SOPAC
   catalogue URL wants `SAK` + the digits zero-padded to 8 (`sp=SAK04298169`); the
   inspira recommender wants the bare digits without `AK`. Keep the 001 form as the
@@ -87,7 +96,8 @@ Rationale: consumers should never have to know that `(DE-588)4211695-8` means
   Some titles carry `" | <marketing subtitle>"` appendices; the interim index keeps
   them (consumers split on `" | "` for display).
 - The four that follow were measured on 26 November 2026 over the whole catalogue as
-  the importer maps it (1,240,288 records, every record in its latest state).
+  the importer mapped it then (1,240,288 records: every OAI identifier never marked
+  deleted, which left out 311 records delivered again after a deletion).
 - **Content type**: 336 (`$2=rdacontent`) says what is on the medium: `$b` the RDA
   code, `$a` MSB's German label (Text, gesprochenes Wort, aufgeführte Musik, Noten,
   unbewegtes Bild, zweidimensionales bewegtes Bild, …) → `content`, with the code minted
@@ -98,10 +108,14 @@ Rationale: consumers should never have to know that `(DE-588)4211695-8` means
   39k, LP 6.6k). **34,893 CDs carry no content type** and stay just "CD", among them
   children's audio plays. The plugin offers "Hörbuch" and "Musik" next to the media
   types on this field.
-- **Age**: 521$a reads `ab <N>` on every record that carries it (one field per record,
-  first indicator 4), but the number means two different things. On films (336
-  `tdi`/`tdm`, which MSB also gives console games) it is the legal rating, FSK/USK 0, 6,
-  12, 16, 18 → `age_rating` (23,562 records). Everywhere else it is a recommendation
+- **Age**: 521$a reads `ab <N>` on all but four records that carry it (one field per
+  record, first indicator 4), but the number means two different things. On films (336
+  `tdi`/`tdm`, which MSB also gives console games) we read it as the legal rating,
+  FSK/USK 0, 6, 12, 16, 18 → `age_rating` (23,562 records). MSB has not confirmed that
+  reading: in the index of 29 December 2026, 25 of the 23,556 rated records carry
+  another value (3, 4, 5, 8, 9 or 13), 20 of them DVDs. 46 records repeat $a within the
+  field, 45 with different numbers (AK3963562: `ab 5`, then `ab 0`); the mapping reads
+  the first. Everywhere else it is a recommendation
   ("ab 8" on a children's book, an audio play, a board game) → `audience_age` (72,898
   records, 62,596 of them books: up to 5 years 23,918 records, 6 to 9 25,637, 10 to 12
   13,600, 13 to 15 9,255, 16 and over 488). A record carries at most one of the two.
@@ -216,8 +230,8 @@ entry):
   head of the subtitle or of one of its ISBD segments, and only on texts and readings
   (336 content type text or spoken word), since sheet music has subtitles like "sechs
   Gedichte für Altstimme" too. Measured with the importer's own mapping over the dump
-  as harvested on 26 November 2026, every record in its latest state and deletions
-  applied (1,240,288 records): **43,938 records gain a derived genre**, 37,464 of
+  as harvested on 26 November 2026, every OAI identifier never marked deleted
+  (1,240,288 records; 311 records delivered again after a deletion are left out): **43,938 records gain a derived genre**, 37,464 of
   which had no 655 at all — Roman 30,938, Krimi 4,575, Thriller 3,051, Erzählungen
   2,597, Lyrik 1,959, Historischer Roman 586; Kinderbuch, Graphic Novel, Liebesroman,
   Science-Fiction, Jugendbuch and Fantasy stay below 200 each. Among books
