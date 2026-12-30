@@ -3,7 +3,7 @@
 # see all content: http://localhost:9200/interim-index/_search?pretty
 services:
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.25@sha256:5bfdf4313b9bc05c0d46fe219d6e67710eb0c7654ed6c275167bdf9beefc56f0
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.27@sha256:4e728c003912b4c3d70fcd344e272c1f17bc9805b55463fb7fc4be6da05602df
     ports:
       - "9200:9200"
     environment:
