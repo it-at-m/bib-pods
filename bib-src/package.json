@@ -14,7 +14,7 @@
     },
     "devDependencies": {
         "cheerio": "1.2.0",
-        "marked": "18.2.1",
+        "marked": "18.4.5",
         "pdfmake": "0.3.14"
     }
 }
